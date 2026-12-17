@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberGuard | AI Phishing & URL Scanner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛡️ CyberGuard URL Scanner</h1>
+            <p>Real-Time Phishing & Malicious Link Detection System</p>
+        </header>
+
+        <!-- Stats Dashboard -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total URLs Scanned</h3>
+                <p class="stat-number">{{ total }}</p>
+            </div>
+            <div class="stat-card danger-border">
+                <h3>Phishing Threats Blocked</h3>
+                <p class="stat-number danger-text">{{ threats }}</p>
+            </div>
+        </div>
+
+        <!-- Scanner Form -->
+        <div class="scanner-box">
+            <form method="POST" action="/">
+                <input type="text" name="url" placeholder="Enter website URL (e.g. http://free-bank-login.com)..." required>
+                <button type="submit">Scan URL</button>
+            </form>
+        </div>
+
+        <!-- Current Scan Result -->
+        {% if result %}
+        <div class="result-card {% if 'High Risk' in result.status %}risk-high{% elif 'Suspicious' in result.status %}risk-med{% else %}risk-safe{% endif %}">
+            <h2>Scan Result: <span>{{ result.status }}</span></h2>
+            <p><strong>Scanned URL:</strong> {{ result.url }}</p>
+            <p><strong>Risk Score:</strong> {{ result.score }} / 100</p>
+            <p><strong>Analysis Details:</strong> {{ result.reasons }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Database History Table -->
+        <div class="history-section">
+            <div class="history-header">
+                <h2>Recent Scan History (Database Logs)</h2>
+                <a href="/clear" class="clear-btn">Clear History</a>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>URL</th>
+                        <th>Status</th>
+                        <th>Risk Score</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in history %}
+                    <tr>
+                        <td class="url-cell">{{ row[1] }}</td>
+                        <td><span class="badge {% if 'High Risk' in row[2] %}badge-danger{% elif 'Suspicious' in row[2] %}badge-warn{% else %}badge-safe{% endif %}">{{ row[2] }}</span></td>
+                        <td>{{ row[3] }}%</td>
+                        <td>{{ row[5] }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" style="text-align:center;">No scans recorded yet. Test a URL above!</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
